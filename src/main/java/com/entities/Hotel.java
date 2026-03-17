@@ -1,10 +1,7 @@
 package com.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,18 +18,19 @@ public class Hotel {
     private Long id;
 
     private String name;
-
     private String description;
-
     private String brand;
 
-    @Embedded
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "address_id")
     private Address address;
 
-    @Embedded
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "contacts_id")
     private Contacts contacts;
 
-    @Embedded
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "arrival_time_id")
     private ArrivalTime arrivalTime;
 
     @ElementCollection

@@ -1,6 +1,7 @@
 package com.searchSpec;
 
 import com.entities.Hotel;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -21,21 +22,55 @@ public class HotelSpecification {
 
             List<Predicate> predicates = new ArrayList<>();
 
-            if (name != null)
-                predicates.add(cb.like(cb.lower(root.get("name")),
-                        "%" + name.toLowerCase() + "%"));
+            query.distinct(true);
 
-            if (brand != null)
-                predicates.add(cb.equal(root.get("brand"), brand));
+            if (name != null && !name.isBlank()) {
+                predicates.add(
+                        cb.like(
+                                cb.lower(root.get("name")),
+                                "%" + name.toLowerCase() + "%"
+                        )
+                );
+            }
 
-            if (city != null)
-                predicates.add(cb.equal(root.get("address").get("city"), city));
+            if (brand != null && !brand.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                cb.lower(root.get("brand")),
+                                brand.toLowerCase()
+                        )
+                );
+            }
 
-            if (country != null)
-                predicates.add(cb.equal(root.get("address").get("country"), country));
+            if (city != null && !city.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                cb.lower(root.get("address").get("city")),
+                                city.toLowerCase()
+                        )
+                );
+            }
 
-            if (amenity != null)
-                predicates.add(cb.isMember(amenity, root.get("amenities")));
+            if (country != null && !country.isBlank()) {
+                predicates.add(
+                        cb.equal(
+                                cb.lower(root.get("address").get("country")),
+                                country.toLowerCase()
+                        )
+                );
+            }
+
+            if (amenity != null && !amenity.isBlank()) {
+
+                Join<Hotel, String> amenitiesJoin = root.join("amenities");
+
+                predicates.add(
+                        cb.equal(
+                                cb.lower(amenitiesJoin),
+                                amenity.toLowerCase()
+                        )
+                );
+            }
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
